@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head lang="en">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="description" content="Nostalgic Bounce game from old Nokia phones made in JavaScript - now with hand gesture control!">
+    <meta name="keywords" content="Bounce, nokia, game, javascript, js, side-scrolling, tile-based, old-game, clone, hand gesture, mediapipe">
+    <link rel="shortcut icon" type="image/ico" href="assets/tile/ball_small.png">
+    <title>Bounce Game - Hand Gesture Control</title>
+    <style>
+        @font-face {
+            font-family: 'GameFont';
+            src: url('assets/fonts/YanoneKaffeesatz-Bold.ttf');
+        }
+
+        body {
+            background-color: #1a1a2e;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            font-family: 'GameFont', monospace;
+        }
+
+        #gameArea {
+            position: relative;
+            width: 960px;
+            height: 540px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        canvas {
+            margin: 0;
+            padding: 0;
+            display: block;
+            font-family: 'GameFont';
+        }
+
+        .game-finished {
+            width: 720px;
+            height: 405px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            border-radius: 8px;
+        }
+
+        .level-menu {
+            width: 960px;
+            height: 540px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 5;
+        }
+
+        .gbar {
+            width: 945px;
+            height: 60px;
+            position: absolute;
+            top: 5px;
+            left: 5px;
+        }
+
+        #webcam-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 200px;
+            height: 150px;
+            border: 3px solid #ffd700;
+            border-radius: 12px;
+            overflow: hidden;
+            z-index: 100;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            background: #000;
+        }
+        #webcam {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+        .gesture-hint {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.8);
+            color: #ffd700;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-family: monospace;
+            font-size: 14px;
+            z-index: 100;
+            pointer-events: none;
+            border: 1px solid #ffd700;
+        }
+        
+        .title {
+            margin-bottom: 15px;
+            color: #ffd700;
+            text-shadow: 2px 2px 0 #000;
+            font-size: 24px;
+            letter-spacing: 2px;
+        }
+        
+        .sound-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 200;
+            background: rgba(0,0,0,0.7);
+            border-radius: 30px;
+            padding: 8px 15px;
+            display: flex;
+            gap: 10px;
+            border: 1px solid #ffd700;
+        }
+        
+        .sound-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #ffd700;
+            transition: transform 0.2s;
+        }
+        
+        .sound-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        @media (max-width: 1000px) {
+            #gameArea {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 16 / 9;
+                max-width: 960px;
+            }
+            .gbar {
+                width: calc(100% - 10px);
+            }
+            .level-menu {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 16 / 9;
+            }
+            .game-finished {
+                width: 75%;
+                height: auto;
+                aspect-ratio: 16 / 9;
+            }
+        }
+    </style>
+    <!-- MediaPipe Hands library -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+</head>
+<body oncontextmenu="return false;">
+    <div class="title">⚡ BOUNCE GAME - HAND GESTURE ⚡</div>
+    <div class="sound-control">
+        <button class="sound-btn" id="toggleMusicBtn" title="Bật/Tắt nhạc nền">🎵</button>
+        <button class="sound-btn" id="toggleSfxBtn" title="Bật/Tắt hiệu ứng">🔊</button>
+    </div>
+    <div id="gameArea"></div>
+    <div id="webcam-container">
+        <video id="webcam" autoplay playsinline></video>
+    </div>
+    <div class="gesture-hint" id="gestureHint">🎮 Webcam đang khởi tạo...</div>
+    <script src="game.js"></script>
+</body>
+</html>
